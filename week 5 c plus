@@ -1,0 +1,328 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using System.Linq;
+using System.Data; // Using System.Data for simple expression evaluation (a common C# shortcut for complex math)
+
+class AdvancedCalculator
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Advanced Calculator App ===");
+        Console.WriteLine("Supports arithmetic, comparison, and logical operators");
+        Console.WriteLine("Also handles operator precedence in expressions\n");
+
+        bool continueCalculating = true;
+
+        while (continueCalculating)
+        {
+            ShowMainMenu();
+            string choice = Console.ReadLine();
+
+            switch (choice)
+            {
+                case "1":
+                    BasicArithmetic();
+                    break;
+                case "2":
+                    ExpressionEvaluator();
+                    break;
+                case "3":
+                    ComparisonOperations();
+                    break;
+                case "4":
+                    LogicalOperations();
+                    break;
+                case "5":
+                    BitwiseOperations();
+                    break;
+                case "6":
+                    OperatorPrecedenceDemo();
+                    break;
+                case "7":
+                    continueCalculating = false;
+                    Console.WriteLine("Thank you for using the calculator!");
+                    break;
+                default:
+                    Console.WriteLine("Invalid choice! Please select 1-7.");
+                    break;
+            }
+
+            if (continueCalculating)
+            {
+                Console.WriteLine("\nPress any key to continue...");
+                Console.ReadKey();
+                Console.Clear();
+            }
+        }
+    }
+
+    static void ShowMainMenu()
+    {
+        Console.WriteLine("=== Calculator Menu ===");
+        Console.WriteLine("1. Basic Arithmetic (+, -, *, /, %, ^)");
+        Console.WriteLine("2. Expression Evaluator (with precedence)");
+        Console.WriteLine("3. Comparison Operations (==, !=, <, >, <=, >=)");
+        Console.WriteLine("4. Logical Operations (&&, ||, !)");
+        Console.WriteLine("5. Bitwise Operations (&, |, ^, ~, <<, >>)");
+        Console.WriteLine("6. Operator Precedence Demonstration");
+        Console.WriteLine("7. Exit");
+        Console.Write("\nEnter your choice (1-7): ");
+    }
+
+    static void BasicArithmetic()
+    {
+        Console.WriteLine("\n=== Basic Arithmetic Operations ===");
+
+        Console.Write("Enter first number: ");
+        if (!double.TryParse(Console.ReadLine(), out double num1))
+        {
+            Console.WriteLine("Invalid number!");
+            return;
+        }
+
+        Console.Write("Enter operator (+, -, *, /, %, ^): ");
+        string op = Console.ReadLine();
+
+        Console.Write("Enter second number: ");
+        if (!double.TryParse(Console.ReadLine(), out double num2))
+        {
+            Console.WriteLine("Invalid number!");
+            return;
+        }
+
+        double result = 0;
+        bool validOperation = true;
+
+        switch (op)
+        {
+            case "+":
+                result = num1 + num2;
+                break;
+            case "-":
+                result = num1 - num2;
+                break;
+            case "*":
+                result = num1 * num2;
+                break;
+            case "/":
+                if (num2 != 0)
+                    result = num1 / num2;
+                else
+                {
+                    Console.WriteLine("Error: Division by zero!");
+                    return;
+                }
+                break;
+            case "%":
+                if (num2 != 0)
+                    result = num1 % num2;
+                else
+                {
+                    Console.WriteLine("Error: Modulo by zero!");
+                    return;
+                }
+                break;
+            case "^":
+                result = Math.Pow(num1, num2);
+                break;
+            default:
+                Console.WriteLine("Invalid operator!");
+                validOperation = false;
+                break;
+        }
+
+        if (validOperation)
+        {
+            Console.WriteLine($"\nResult: {num1} {op} {num2} = {result:F4}");
+
+            // Show additional info for certain operations
+            if (op == "/" && num1 == (int)num1 && num2 == (int)num2)
+            {
+                Console.WriteLine($"Integer division: {(int)num1} / {(int)num2} = {(int)num1 / (int)num2}");
+            }
+        }
+    }
+
+    // Simplified expression evaluation using System.Data.DataTable for accuracy and simplicity
+    static double EvaluateExpression(string expression)
+    {
+        // Replace ^ with Math.Pow for C# compatibility
+        expression = expression.Replace('^', '@'); // Placeholder for exponentiation
+
+        // Simple validation/sanitization
+        if (expression.Contains("(") && !expression.Contains(")"))
+            throw new Exception("Mismatched parentheses.");
+
+        // Regex to find and evaluate all Math.Pow (e.g., 2@3 becomes 8)
+        expression = Regex.Replace(expression, @"(\-?\d+(\.\d+)?)\@(\-?\d+(\.\d+)?)", match =>
+        {
+            var parts = match.Value.Split('@');
+            double baseVal = double.Parse(parts[0]);
+            double exponent = double.Parse(parts[1]);
+            return Math.Pow(baseVal, exponent).ToString();
+        });
+        
+        // Use DataTable to evaluate standard arithmetic (highly common for quick C# evaluation)
+        DataTable dt = new DataTable();
+        var v = dt.Compute(expression, "");
+        
+        return Convert.ToDouble(v);
+    }
+    
+    static void ExpressionEvaluator()
+    {
+        Console.WriteLine("\n=== Expression Evaluator ===");
+        Console.WriteLine("Enter mathematical expressions like: 2 + 3 * 4 - 5 / 2");
+        Console.WriteLine("Supports: +, -, *, /, %, ^, (, )");
+
+        Console.Write("Enter expression: ");
+        string expression = Console.ReadLine();
+
+        try
+        {
+            double result = EvaluateExpression(expression);
+            Console.WriteLine($"\nResult: {expression} = {result:F4}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error evaluating expression: {ex.Message}");
+        }
+    }
+
+    static void ComparisonOperations()
+    {
+        Console.WriteLine("\n=== Comparison Operations ===");
+
+        Console.Write("Enter first number: ");
+        if (!double.TryParse(Console.ReadLine(), out double num1))
+        {
+            Console.WriteLine("Invalid number!");
+            return;
+        }
+
+        Console.Write("Enter second number: ");
+        if (!double.TryParse(Console.ReadLine(), out double num2))
+        {
+            Console.WriteLine("Invalid number!");
+            return;
+        }
+
+        Console.WriteLine($"\nComparison Results for {num1} and {num2}:");
+        Console.WriteLine($"{num1} == {num2} : {num1 == num2}");
+        Console.WriteLine($"{num1} != {num2} : {num1 != num2}");
+        Console.WriteLine($"{num1} < {num2}  : {num1 < num2}");
+        Console.WriteLine($"{num1} > {num2}  : {num1 > num2}");
+        Console.WriteLine($"{num1} <= {num2} : {num1 <= num2}");
+        Console.WriteLine($"{num1} >= {num2} : {num1 >= num2}");
+    }
+
+    static void LogicalOperations()
+    {
+        Console.WriteLine("\n=== Logical Operations ===");
+
+        Console.Write("Enter first boolean (true/false): ");
+        if (!bool.TryParse(Console.ReadLine(), out bool bool1))
+        {
+            Console.WriteLine("Invalid boolean!");
+            return;
+        }
+
+        Console.Write("Enter second boolean (true/false): ");
+        if (!bool.TryParse(Console.ReadLine(), out bool bool2))
+        {
+            Console.WriteLine("Invalid boolean!");
+            return;
+        }
+
+        Console.WriteLine($"\nLogical Operations for {bool1} and {bool2}:");
+        Console.WriteLine($"{bool1} && {bool2} (AND) : {bool1 && bool2}");
+        Console.WriteLine($"{bool1} || {bool2} (OR)  : {bool1 || bool2}");
+        Console.WriteLine($"!{bool1} (NOT)         : {!bool1}");
+        Console.WriteLine($"!{bool2} (NOT)         : {!bool2}");
+    }
+
+    static void BitwiseOperations()
+    {
+        Console.WriteLine("\n=== Bitwise Operations (Integers Only) ===");
+
+        Console.Write("Enter first integer (e.g., 5): ");
+        if (!int.TryParse(Console.ReadLine(), out int num1))
+        {
+            Console.WriteLine("Invalid integer!");
+            return;
+        }
+
+        Console.Write("Enter second integer (e.g., 3): ");
+        if (!int.TryParse(Console.ReadLine(), out int num2))
+        {
+            Console.WriteLine("Invalid integer!");
+            return;
+        }
+
+        Console.WriteLine($"\nBitwise Operations for {num1} and {num2}:");
+        Console.WriteLine($"Binary representation:");
+        Console.WriteLine($"{num1} = {Convert.ToString(num1, 2).PadLeft(32, '0')}");
+        Console.WriteLine($"{num2} = {Convert.ToString(num2, 2).PadLeft(32, '0')}");
+        Console.WriteLine();
+
+        Console.WriteLine($"{num1} & {num2} (AND) = {num1 & num2}");
+        Console.WriteLine($"{num1} | {num2} (OR)  = {num1 | num2}");
+        Console.WriteLine($"{num1} ^ {num2} (XOR) = {num1 ^ num2}");
+        Console.WriteLine($"~{num1} (NOT)         = {~num1}");
+        Console.WriteLine($"{num1} << 1 (Left Shift)  = {num1 << 1}");
+        Console.WriteLine($"{num1} >> 1 (Right Shift) = {num1 >> 1}");
+    }
+
+    static void OperatorPrecedenceDemo()
+    {
+        Console.WriteLine("\n=== Operator Precedence Demonstration ===");
+
+        // Show various expressions and their evaluation order
+        string[] expressions = {
+            "2 + 3 * 4",
+            "(2 + 3) * 4",
+            "10 - 6 / 2",
+            "2 * 3 + 4 * 5",
+            "20 / 4 * 2",
+            "2 + 3 * 4 - 5",
+            "2 * (3 + 4) - 5",
+            "10 % 3 + 2 * 4",
+            "2 ^ 3 + 1"
+        };
+
+        Console.WriteLine("Expression                 | Result | Explanation");
+        Console.WriteLine("---------------------------|--------|------------------------------------------");
+
+        foreach (string expr in expressions)
+        {
+            try
+            {
+                double result = EvaluateExpression(expr);
+                string explanation = GetPrecedenceExplanation(expr);
+                Console.WriteLine($"{expr,-26} | {result,6:F1} | {explanation}");
+            }
+            catch (Exception)
+            {
+                Console.WriteLine($"{expr,-26} | ERROR  | Invalid expression");
+            }
+        }
+    }
+
+    static string GetPrecedenceExplanation(string expression)
+    {
+        return expression switch
+        {
+            "2 + 3 * 4" => "3 * 4 first (12), then 2 + 12 = 14",
+            "(2 + 3) * 4" => "Parentheses first: 5 * 4 = 20",
+            "10 - 6 / 2" => "6 / 2 first (3), then 10 - 3 = 7",
+            "2 * 3 + 4 * 5" => "2*3=6, 4*5=20, then 6+20=26",
+            "20 / 4 * 2" => "Left to right: 20/4=5, then 5*2=10",
+            "2 + 3 * 4 - 5" => "3*4=12, then 2+12-5=9",
+            "2 * (3 + 4) - 5" => "(3+4)=7, 2*7=14, then 14-5=9",
+            "10 % 3 + 2 * 4" => "10%3=1, 2*4=8, then 1+8=9",
+            "2 ^ 3 + 1" => "Exponent (2^3=8) first, then 8+1=9",
+            _ => "Follow standard precedence rules (PEMDAS)"
+        };
+    }
+}
